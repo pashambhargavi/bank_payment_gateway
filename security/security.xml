@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bank_payment_gateway_multi_company_rule" model="ir.rule">
+        <field name="name">Bank Payment Gateway: Multi-company</field>
+        <field name="model_id" ref="model_bank_payment_gateway"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         LIST VIEW
+    ================================================================ -->
+    <record id="view_bank_payment_gateway_list" model="ir.ui.view">
+        <field name="name">bank.payment.gateway.list</field>
+        <field name="model">bank.payment.gateway</field>
+        <field name="arch" type="xml">
+            <list string="Payment Gateway Logs"
+                  decoration-success="payment_status == 'success'"
+                  decoration-danger="payment_status == 'failed'"
+                  decoration-muted="payment_status == 'pending'">
+                <field name="create_date" string="Date" readonly="1"/>
+                <field name="transaction_reference" readonly="1"/>
+                <field name="invoice_id" readonly="1"/>
+                <field name="amount" readonly="1"/>
+                <field name="currency_id" readonly="1" optional="hide"/>
+                <field name="payment_status" widget="badge"
+                       decoration-success="payment_status == 'success'"
+                       decoration-danger="payment_status == 'failed'"
+                       decoration-warning="payment_status == 'pending'"
+                       readonly="1"/>
+                <field name="payment_id" readonly="1" optional="show"/>
+                <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================================================================
+         FORM VIEW
+    ================================================================ -->
+    <record id="view_bank_payment_gateway_form" model="ir.ui.view">
+        <field name="name">bank.payment.gateway.form</field>
+        <field name="model">bank.payment.gateway</field>
+        <field name="arch" type="xml">
+            <form string="Payment Gateway Log">
+
+                <!-- Status bar at the top -->
+                <header>
+                    <field name="payment_status" widget="statusbar"
+                           statusbar_visible="pending,success,failed"
+                           readonly="1"/>
+                </header>
+
+                <sheet>
+                    <!-- Title row -->
+                    <div class="oe_title">
+                        <label for="transaction_reference" string="Transaction Reference"/>
+                        <h1>
+                            <field name="transaction_reference"
+                                   placeholder="e.g. TXN-20240001"
+                                   readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <!-- Main fields -->
+                    <group>
+                        <group string="Transaction Details">
+                            <field name="invoice_id"
+                                   options="{'no_create': True, 'no_open': False}"/>
+                            <field name="invoice_number" readonly="1"/>
+                            <field name="amount"/>
+                            <field name="currency_id"
+                                   groups="base.group_multi_currency"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="1"/>
+                        </group>
+                        <group string="Payment Result">
+                            <field name="payment_status" readonly="1"/>
+                            <field name="payment_id" readonly="1"/>
+                            <field name="journal_entry_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Tabs -->
+                    <notebook>
+                        <page string="Gateway Response (JSON)" name="gateway_response">
+                            <field name="gateway_response"
+                                   placeholder="Full JSON response from bank will appear here..."
+                                   readonly="1"
+                                   style="font-family: monospace; font-size: 12px; min-height: 200px;"/>
+                        </page>
+                        <page string="Notes / Errors" name="notes">
+                            <field name="notes"
+                                   placeholder="Additional notes or error information..."
+                                   style="min-height: 120px;"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- Chatter -->
+                <chatter/>
+
+            </form>
+        </field>
+    </record>
+
+    <!-- ================================================================
+         SEARCH VIEW
+    ================================================================ -->
+    <record id="view_bank_payment_gateway_search" model="ir.ui.view">
+        <field name="name">bank.payment.gateway.search</field>
+        <field name="model">bank.payment.gateway</field>
+        <field name="arch" type="xml">
+            <search string="Search Gateway Logs">
+                <field name="transaction_reference" string="Transaction Ref"/>
+                <field name="invoice_id" string="Invoice"/>
+                <field name="invoice_number" string="Invoice Number"/>
+                <separator/>
+                <filter string="✅ Success" name="filter_success"
+                        domain="[('payment_status', '=', 'success')]"/>
+                <filter string="❌ Failed" name="filter_failed"
+                        domain="[('payment_status', '=', 'failed')]"/>
+                <filter string="⏳ Pending" name="filter_pending"
+                        domain="[('payment_status', '=', 'pending')]"/>
+                <separator/>
+                <filter string="Today" name="filter_today"
+                        domain="[('create_date', '&gt;=', datetime.datetime.now().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Payment Status" name="groupby_status"
+                            context="{'group_by': 'payment_status'}"/>
+                    <filter string="Invoice" name="groupby_invoice"
+                            context="{'group_by': 'invoice_id'}"/>
+                    <filter string="Month" name="groupby_month"
+                            context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================================================================
+         ACTION
+    ================================================================ -->
+    <record id="action_bank_payment_gateway" model="ir.actions.act_window">
+        <field name="name">Payment Gateway Logs</field>
+        <field name="res_model">bank.payment.gateway</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_bank_payment_gateway_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No gateway transactions yet!
+            </p>
+            <p>
+                Payments confirmed by the bank via
+                <b>POST /gateway/payment/confirm</b>
+                will appear here automatically.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_bank_payment_gateway_root"
+        name="Payment Gateway"
+        parent="account.menu_finance"
+        sequence="99"/>
+
+    <menuitem
+        id="menu_bank_payment_gateway_logs"
+        name="Gateway Logs"
+        parent="menu_bank_payment_gateway_root"
+        action="action_bank_payment_gateway"
+        sequence="10"/>
+
+</odoo>
